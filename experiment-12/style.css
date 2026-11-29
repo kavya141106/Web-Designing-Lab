@@ -1,0 +1,14 @@
+/* Experiment 12: MERN Cloud Application Stylesheet */
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: #f8fafc;
+  color: #1e293b;
+}
+
+.card {
+  border-radius: 0.5rem;
+}
+
+.list-group-item {
+  border-color: #e2e8f0;
+}

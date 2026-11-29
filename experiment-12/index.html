@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Experiment 12: Full-Stack MERN Cloud Deployment | Kavya Agarwal</title>
+  <!-- Basic Bootstrap 5 CSS CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-light">
+
+  <div id="root">
+    <!-- React Mount Point -->
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading MERN Application...</span>
+      </div>
+      <p class="mt-2 text-muted">Mounting React Components...</p>
+    </div>
+  </div>
+
+  <!-- React 18 & Babel Standalone CDNs -->
+  <script src="https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.min.js"></script>
+  <!-- Basic Bootstrap JS CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- React JSX Application Code -->
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    function MernApp() {
+      const [tasks, setTasks] = useState([]);
+      const [title, setTitle] = useState('');
+      const [priority, setPriority] = useState('Normal');
+      const [filter, setFilter] = useState('All');
+      const [loading, setLoading] = useState(true);
+      const [backendStatus, setBackendStatus] = useState('Checking...');
+      const [alertMsg, setAlertMsg] = useState(null);
+
+      // Load tasks from backend API or localStorage fallback
+      const fetchTasks = async () => {
+        setLoading(true);
+        try {
+          const res = await fetch('/api/tasks');
+          if (!res.ok) throw new Error('API unavailable');
+          const data = await res.json();
+          setTasks(data);
+          setBackendStatus('Connected to Express & MongoDB API');
+        } catch (err) {
+          console.warn('Backend API unavailable. Operating in client preview mode.');
+          setBackendStatus('Client Simulation Mode (GitHub Pages)');
+          const saved = localStorage.getItem('kavya_mern_tasks');
+          if (saved) {
+            setTasks(JSON.parse(saved));
+          } else {
+            const defaults = [
+              { _id: '1', title: 'Deploy React frontend to Cloud CDN', priority: 'High', completed: true },
+              { _id: '2', title: 'Configure MongoDB Atlas cluster connection string', priority: 'High', completed: false },
+              { _id: '3', title: 'Provision Heroku Dyno / AWS App Runner container', priority: 'Normal', completed: false },
+              { _id: '4', title: 'Run automated end-to-end integration tests', priority: 'Low', completed: false }
+            ];
+            setTasks(defaults);
+            localStorage.setItem('kavya_mern_tasks', JSON.stringify(defaults));
+          }
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      useEffect(() => {
+        fetchTasks();
+      }, []);
+
+      const saveLocal = (updated) => {
+        setTasks(updated);
+        localStorage.setItem('kavya_mern_tasks', JSON.stringify(updated));
+      };
+
+      // Add Task
+      const handleAddTask = async (e) => {
+        e.preventDefault();
+        if (!title.trim()) return;
+
+        try {
+          const res = await fetch('/api/tasks', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title, priority })
+          });
+          if (!res.ok) throw new Error('Post failed');
+          const created = await res.json();
+          setTasks([created, ...tasks]);
+        } catch (err) {
+          const newTask = {
+            _id: Date.now().toString(),
+            title,
+            priority,
+            completed: false
+          };
+          saveLocal([newTask, ...tasks]);
+        }
+
+        setTitle('');
+        setAlertMsg({ type: 'success', text: 'Task added successfully!' });
+        setTimeout(() => setAlertMsg(null), 3000);
+      };
+
+      // Toggle Task
+      const handleToggleTask = async (id, currentStatus) => {
+        const nextStatus = !currentStatus;
+        try {
+          await fetch(`/api/tasks/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ completed: nextStatus })
+          });
+        } catch (err) {
+          // Local fallback
+        }
+        const updated = tasks.map(t => t._id === id ? { ...t, completed: nextStatus } : t);
+        saveLocal(updated);
+      };
+
+      // Delete Task
+      const handleDeleteTask = async (id) => {
+        try {
+          await fetch(`/api/tasks/${id}`, { method: 'DELETE' });
+        } catch (err) {
+          // Local fallback
+        }
+        const updated = tasks.filter(t => t._id !== id);
+        saveLocal(updated);
+        setAlertMsg({ type: 'danger', text: 'Task deleted.' });
+        setTimeout(() => setAlertMsg(null), 3000);
+      };
+
+      const filteredTasks = tasks.filter(t => {
+        if (filter === 'Active') return !t.completed;
+        if (filter === 'Completed') return t.completed;
+        return true;
+      });
+
+      return (
+        <div>
+          {/* Navbar */}
+          <nav className="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+            <div className="container">
+              <a className="navbar-brand fw-bold" href="../index.html">
+                <i className="bi bi-layers-half text-info me-2"></i>MERNCloud
+              </a>
+              <span className="navbar-text text-white-50 small">
+                Experiment 12: Full-Stack MERN Cloud Deployment
+              </span>
+              <div className="ms-auto">
+                <span className="badge bg-primary">
+                  <i className="bi bi-hdd-network me-1"></i> {backendStatus}
+                </span>
+              </div>
+            </div>
+          </nav>
+
+          {/* Hero Banner */}
+          <div className="container my-4">
+            <div className="p-4 p-md-5 mb-4 rounded bg-white border shadow-sm">
+              <div className="row align-items-center">
+                <div className="col-lg-8">
+                  <span className="badge bg-success mb-2">Cloud Deployment Architecture</span>
+                  <h1 className="display-6 fw-bold text-dark">Full-Stack MERN Application</h1>
+                  <p class="lead text-muted mb-2">
+                    Production-engineered with <strong>MongoDB Atlas</strong>, <strong>Express.js</strong> REST API, <strong>React.js</strong> SPA client, and <strong>Node.js</strong> runtime containerized for <strong>Heroku / AWS</strong>.
+                  </p>
+                  <small className="text-secondary">
+                    Developer: <strong>Kavya Agarwal</strong> | B.Tech CSE (Data Science) |
+                    <a href="https://github.com/kavya141106" target="_blank" className="text-decoration-none ms-1">GitHub: @kavya141106</a>
+                  </small>
+                </div>
+                <div className="col-lg-4 text-center mt-3 mt-lg-0">
+                  <div className="p-3 bg-light rounded border">
+                    <h6 className="fw-bold mb-1"><i className="bi bi-cloud-check-fill text-success me-1"></i>Cloud Native</h6>
+                    <p className="small text-muted mb-0">Heroku Procfile &amp; AWS Docker container integration.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Alert */}
+            {alertMsg && (
+              <div className={`alert alert-${alertMsg.type} alert-dismissible fade show`} role="alert">
+                {alertMsg.text}
+              </div>
+            )}
+
+            {/* Main Application Area */}
+            <div className="row g-4">
+              
+              {/* Left Column: Form & Architecture */}
+              <div className="col-lg-5">
+                <div className="card shadow-sm border-0 mb-4 bg-white">
+                  <div className="card-header bg-primary text-white py-3">
+                    <h5 className="card-title mb-0"><i className="bi bi-plus-circle me-2"></i>Create New Task</h5>
+                  </div>
+                  <div className="card-body p-4">
+                    <form onSubmit={handleAddTask}>
+                      <div className="mb-3">
+                        <label className="form-label fw-semibold">Task Title</label>
+                        <input 
+                          type="text" 
+                          className="form-control" 
+                          placeholder="e.g., Set up MongoDB Atlas Network Access" 
+                          value={title} 
+                          onChange={(e) => setTitle(e.target.value)} 
+                          required 
+                        />
+                      </div>
+                      <div className="mb-3">
+                        <label className="form-label fw-semibold">Priority Level</label>
+                        <select 
+                          className="form-select" 
+                          value={priority} 
+                          onChange={(e) => setPriority(e.target.value)}
+                        >
+                          <option value="Normal">Normal</option>
+                          <option value="High">High</option>
+                          <option value="Low">Low</option>
+                        </select>
+                      </div>
+                      <button type="submit" className="btn btn-primary w-100 fw-semibold">
+                        <i className="bi bi-cloud-arrow-up me-1"></i> Save to Cloud Database
+                      </button>
+                    </form>
+                  </div>
+                </div>
+
+                {/* Cloud Architecture Info */}
+                <div className="card shadow-sm border-0 bg-white p-3">
+                  <h6 className="fw-bold text-dark mb-2"><i className="bi bi-diagram-3-fill text-primary me-2"></i>MERN Cloud Pipeline</h6>
+                  <ul className="list-unstyled small text-muted mb-0">
+                    <li className="mb-2"><i className="bi bi-check-circle-fill text-success me-2"></i><strong>Client:</strong> React 18 SPA with responsive Bootstrap layout.</li>
+                    <li className="mb-2"><i className="bi bi-check-circle-fill text-success me-2"></i><strong>Server:</strong> Express.js REST API on Node.js container.</li>
+                    <li className="mb-2"><i className="bi bi-check-circle-fill text-success me-2"></i><strong>Database:</strong> MongoDB Atlas managed cloud replica set.</li>
+                    <li className="mb-0"><i className="bi bi-check-circle-fill text-success me-2"></i><strong>Cloud Host:</strong> Heroku Dyno / AWS Elastic Beanstalk.</li>
+                  </ul>
+                </div>
+              </div>
+
+              {/* Right Column: Task List */}
+              <div className="col-lg-7">
+                <div className="card shadow-sm border-0 bg-white">
+                  <div className="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom">
+                    <h5 className="card-title fw-bold mb-0">Task Management Board</h5>
+                    <div className="btn-group btn-group-sm">
+                      {['All', 'Active', 'Completed'].map(f => (
+                        <button 
+                          key={f} 
+                          type="button" 
+                          className={`btn ${filter === f ? 'btn-primary' : 'btn-outline-primary'}`}
+                          onClick={() => setFilter(f)}
+                        >
+                          {f}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="card-body p-4">
+                    {loading ? (
+                      <div className="text-center py-4 text-muted">
+                        <div className="spinner-border spinner-border-sm text-primary me-2"></div>
+                        Fetching tasks from database...
+                      </div>
+                    ) : filteredTasks.length === 0 ? (
+                      <div className="text-center py-5 text-muted">
+                        <i className="bi bi-clipboard-check display-4 text-secondary mb-2 d-block"></i>
+                        <h6>No tasks found for "{filter}" filter.</h6>
+                        <small>Create your first task on the left panel.</small>
+                      </div>
+                    ) : (
+                      <div className="list-group list-group-flush">
+                        {filteredTasks.map(t => (
+                          <div 
+                            key={t._id} 
+                            className={`list-group-item d-flex justify-content-between align-items-center py-3 px-2 ${t.completed ? 'bg-light' : ''}`}
+                          >
+                            <div className="d-flex align-items-center">
+                              <input 
+                                type="checkbox" 
+                                className="form-check-input me-3 mt-0" 
+                                checked={t.completed} 
+                                onChange={() => handleToggleTask(t._id, t.completed)}
+                              />
+                              <div>
+                                <span className={t.completed ? 'text-decoration-line-through text-muted fw-normal' : 'fw-semibold text-dark'}>
+                                  {t.title}
+                                </span>
+                                <div className="mt-1">
+                                  <span className={`badge rounded-pill me-2 ${
+                                    t.priority === 'High' ? 'bg-danger' : t.priority === 'Low' ? 'bg-secondary' : 'bg-primary'
+                                  }`}>
+                                    {t.priority} Priority
+                                  </span>
+                                  <small className="text-muted">ID: {t._id.slice(-6)}</small>
+                                </div>
+                              </div>
+                            </div>
+
+                            <button 
+                              className="btn btn-outline-danger btn-sm border-0" 
+                              onClick={() => handleDeleteTask(t._id)}
+                              title="Delete Task"
+                            >
+                              <i className="bi bi-trash3"></i>
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          {/* Footer */}
+          <footer className="bg-white border-top py-4 mt-5 text-center text-muted small">
+            <div className="container">
+              Experiment 12 &bull; MERN Cloud Deployment &bull; 
+              <a href="../index.html" className="text-decoration-none text-primary ms-1">Web Dev Lab Portal</a>
+            </div>
+          </footer>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<MernApp />);
+  </script>
+</body>
+</html>
