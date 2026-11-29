@@ -1,0 +1,22 @@
+{
+  "name": "experiment-12-mern-cloud-deploy",
+  "version": "1.0.0",
+  "description": "Full-stack MERN application ready for cloud deployment on AWS or Heroku",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "nodemon server/server.js",
+    "heroku-postbuild": "echo \"Production build ready.\""
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "mongoose": "^8.4.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "author": "Kavya Agarwal",
+  "license": "MIT"
+}
