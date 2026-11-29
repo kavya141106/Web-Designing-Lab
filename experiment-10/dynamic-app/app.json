@@ -1,0 +1,7 @@
+{
+  "name": "kavya-dynamic-cloud-app",
+  "description": "Dynamic Node.js and Express app deployed on Heroku",
+  "repository": "https://github.com/kavya141106/Web-Designing-Lab",
+  "keywords": ["node", "express", "heroku", "aws"],
+  "image": "heroku/nodejs"
+}

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Static Web App | Ready for Netlify Deployment</title>
+  <!-- Basic Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+  <!-- Basic Bootstrap Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="#">
+        <i class="bi bi-gem me-1"></i> TechVanguard
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navNetlify">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navNetlify">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link active" href="#home">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
+          <li class="nav-item"><a class="nav-link" href="#deploy">Netlify Setup</a></li>
+          <li class="nav-item"><a class="nav-link" href="../index.html">Back to Lab</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <div class="container my-5" id="home">
+    <div class="p-5 text-center bg-white rounded-3 shadow-sm border">
+      <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill mb-3">
+        <i class="bi bi-cloud-check me-1"></i> Netlify Edge CDN Optimized
+      </span>
+      <h1 class="display-5 fw-bold text-dark">High-Performance Static Web Application</h1>
+      <p class="lead text-muted col-lg-8 mx-auto">
+        Built by <strong>Kavya Agarwal</strong>. Designed for instant global deployment via Netlify with atomic git-based builds, instant cache invalidation, and custom domain SSL.
+      </p>
+      <div class="d-grid gap-2 d-sm-flex justify-content-sm-center mt-4">
+        <a href="#features" class="btn btn-primary btn-lg px-4 gap-3">Explore Features</a>
+        <a href="../index.html" class="btn btn-outline-secondary btn-lg px-4">Return to Lab Manual</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features Grid -->
+  <div class="container my-5" id="features">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="card h-100 shadow-sm border-0 p-3">
+          <div class="card-body">
+            <div class="text-primary fs-1 mb-3"><i class="bi bi-speedometer2"></i></div>
+            <h5 class="card-title fw-bold">Instant Global CDN</h5>
+            <p class="card-text text-muted small">
+              Static HTML, CSS, and JS assets are distributed across hundreds of global edge nodes, ensuring sub-100ms response times worldwide.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card h-100 shadow-sm border-0 p-3">
+          <div class="card-body">
+            <div class="text-success fs-1 mb-3"><i class="bi bi-git"></i></div>
+            <h5 class="card-title fw-bold">Continuous Integration</h5>
+            <p class="card-text text-muted small">
+              Automated deployments trigger on every <code>git push</code> to the main branch, creating production builds in seconds with zero downtime.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card h-100 shadow-sm border-0 p-3">
+          <div class="card-body">
+            <div class="text-warning fs-1 mb-3"><i class="bi bi-shield-lock"></i></div>
+            <h5 class="card-title fw-bold">Automated SSL &amp; HTTPS</h5>
+            <p class="card-text text-muted small">
+              Automatic Let's Encrypt SSL certificates are provisioned and renewed seamlessly with strict HTTPS enforcement.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-white border-top py-4 text-center text-muted small">
+    <div class="container">
+      Static Website Sample &bull; Ready for Netlify Deployment &bull; Author: Kavya Agarwal
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
