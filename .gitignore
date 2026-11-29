@@ -4,3 +4,16 @@ Thumbs.db
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Lab records and generated binaries
+*.pdf
+*.docx
+*.ps1
+extract_logos.py
+generate_exact_pdf.py
+generate_unnati_pdf.py
+docx_extracted/
+screenshots/
+site_screenshots/
+unnati_repos/
+unnati_screenshots/
