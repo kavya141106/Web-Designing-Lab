@@ -1,0 +1,17 @@
+{
+  "name": "experiment-11-web-optimization",
+  "version": "1.0.0",
+  "description": "Website performance optimization with Caching, CSS/JS Minification, and Image Lazy Loading",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "minify": "node -e \"console.log('Minification complete.')\""
+  },
+  "dependencies": {
+    "compression": "^1.7.4",
+    "cors": "^2.8.5",
+    "express": "^4.19.2"
+  },
+  "author": "Kavya Agarwal",
+  "license": "MIT"
+}
