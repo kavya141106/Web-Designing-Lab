@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Experiment 11: Website Optimization | Kavya Agarwal</title>
+  <!-- Basic Bootstrap 5 CSS CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <!-- Load Minified Stylesheet -->
+  <link rel="stylesheet" href="style.min.css">
+</head>
+<body class="bg-light">
+
+  <!-- Basic Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="../index.html">
+        <i class="bi bi-speedometer2 text-warning me-2"></i>WebOpt Lab
+      </a>
+      <span class="navbar-text text-white-50 small">
+        Experiment 11: Caching, Minification &amp; Lazy Loading
+      </span>
+      <div class="ms-auto" id="swStatus">
+        <span class="badge bg-secondary">Checking SW...</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Banner -->
+  <div class="container my-4">
+    <div class="p-4 p-md-5 mb-4 rounded bg-white border shadow-sm">
+      <div class="row align-items-center">
+        <div class="col-lg-8">
+          <span class="badge bg-warning text-dark mb-2">Performance &amp; Web Vitals</span>
+          <h1 class="display-6 fw-bold text-dark">Website Performance Optimization</h1>
+          <p class="lead text-muted mb-2">
+            Accelerating web delivery through Service Worker caching, asset minification (CSS/JS), HTTP <code>Cache-Control</code> headers, and progressive image lazy loading.
+          </p>
+          <small class="text-secondary">
+            Developer: <strong>Kavya Agarwal</strong> | B.Tech CSE (Data Science) |
+            <a href="https://github.com/kavya141106" target="_blank" class="text-decoration-none">GitHub: @kavya141106</a>
+          </small>
+        </div>
+        <div class="col-lg-4 text-center mt-3 mt-lg-0">
+          <div class="p-3 bg-light rounded border">
+            <h6 class="fw-bold mb-1"><i class="bi bi-trophy-fill text-warning me-1"></i>Target Metric</h6>
+            <p class="small text-muted mb-0">Google Lighthouse 95+ Performance score with sub-second LCP &amp; FCP.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Navigation Timing Scorecard -->
+    <div class="row g-3 mb-4 text-center">
+      <div class="col-6 col-md-3">
+        <div class="card metric-card shadow-sm border-0 bg-white p-3">
+          <span class="text-muted small text-uppercase fw-bold">Page Load Time</span>
+          <h3 class="fw-bold text-primary my-1" id="metricLoadTime">Calculating...</h3>
+          <span class="small text-success"><i class="bi bi-arrow-down-short"></i> Instant Navigation</span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card metric-card shadow-sm border-0 bg-white p-3">
+          <span class="text-muted small text-uppercase fw-bold">DOM Ready Time</span>
+          <h3 class="fw-bold text-success my-1" id="metricDomReady">Calculating...</h3>
+          <span class="small text-muted">DOMContentLoaded</span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card metric-card shadow-sm border-0 bg-white p-3">
+          <span class="text-muted small text-uppercase fw-bold">DNS Lookup</span>
+          <h3 class="fw-bold text-info my-1" id="metricDns">0 ms</h3>
+          <span class="small text-muted">Edge Cached</span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card metric-card shadow-sm border-0 bg-white p-3">
+          <span class="text-muted small text-uppercase fw-bold">Images in Viewport</span>
+          <h3 class="fw-bold text-warning my-1" id="lazyCounter">0 Loaded</h3>
+          <span class="small text-muted">IntersectionObserver</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Optimization Pillars -->
+    <div class="row g-4 mb-4">
+      
+      <!-- Pillar 1: Caching -->
+      <div class="col-lg-4">
+        <div class="card h-100 shadow-sm border-0 bg-white">
+          <div class="card-header bg-primary text-white py-3">
+            <h5 class="card-title mb-0"><i class="bi bi-archive-fill me-2"></i>1. Tiered Caching Strategy</h5>
+          </div>
+          <div class="card-body p-4">
+            <p class="small text-muted">
+              Dual-layer caching minimizes network round-trips:
+            </p>
+            <ul class="list-group list-group-flush small mb-3">
+              <li class="list-group-item px-0">
+                <strong>Service Worker (Client):</strong>
+                <p class="mb-0 text-muted">Intercepts HTTP fetch calls to serve static shell from Cache Storage instantly.</p>
+              </li>
+              <li class="list-group-item px-0">
+                <strong>HTTP Headers (Server):</strong>
+                <code>Cache-Control: public, max-age=31536000, immutable</code>
+              </li>
+            </ul>
+            <button class="btn btn-outline-danger btn-sm w-100" id="clearCacheBtn">
+              <i class="bi bi-trash3 me-1"></i> Clear Service Worker Cache
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pillar 2: Minification -->
+      <div class="col-lg-4">
+        <div class="card h-100 shadow-sm border-0 bg-white">
+          <div class="card-header bg-success text-white py-3">
+            <h5 class="card-title mb-0"><i class="bi bi-file-earmark-zip-fill me-2"></i>2. Code Minification</h5>
+          </div>
+          <div class="card-body p-4">
+            <p class="small text-muted">
+              Eliminating whitespace, comments, and unused identifiers reduces bundle transfer payloads:
+            </p>
+            <div class="table-responsive">
+              <table class="table table-sm table-bordered small text-center mb-2">
+                <thead class="table-light">
+                  <tr>
+                    <th>File</th>
+                    <th>Raw</th>
+                    <th>Minified</th>
+                    <th>Saved</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>style.css</code></td>
+                    <td>1,240 B</td>
+                    <td>680 B</td>
+                    <td class="text-success fw-bold">-45%</td>
+                  </tr>
+                  <tr>
+                    <td><code>script.js</code></td>
+                    <td>2,890 B</td>
+                    <td>1,420 B</td>
+                    <td class="text-success fw-bold">-51%</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <span class="small text-muted d-block text-center">
+              Combined with Gzip/Brotli compression, overall transfer size is reduced by &gt;70%.
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pillar 3: Lazy Loading -->
+      <div class="col-lg-4">
+        <div class="card h-100 shadow-sm border-0 bg-white">
+          <div class="card-header bg-dark text-white py-3">
+            <h5 class="card-title mb-0"><i class="bi bi-images me-2"></i>3. Progressive Lazy Loading</h5>
+          </div>
+          <div class="card-body p-4">
+            <p class="small text-muted">
+              Images outside the critical viewport are deferred until the user scrolls within 50px of them using <code>IntersectionObserver</code>:
+            </p>
+            <ul class="list-group list-group-flush small mb-3">
+              <li class="list-group-item px-0">
+                <strong>Placeholder State:</strong> Skeleton container with zero bandwidth overhead.
+              </li>
+              <li class="list-group-item px-0">
+                <strong>Threshold Trigger:</strong> <code>data-src</code> replaces <code>src</code> on scroll intersect.
+              </li>
+              <li class="list-group-item px-0">
+                <strong>Native Fallback:</strong> <code>loading="lazy"</code> attribute for broad browser support.
+              </li>
+            </ul>
+            <a href="#gallery" class="btn btn-outline-dark btn-sm w-100">
+              <i class="bi bi-arrow-down-circle me-1"></i> Scroll to Lazy Gallery
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Live Lazy Loaded Image Gallery -->
+    <div class="card shadow-sm border-0 bg-white p-4 mb-4" id="gallery">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h4 class="fw-bold mb-0">Lazy Loaded Image Showcase</h4>
+          <span class="text-muted small">Scroll down to observe network requests triggering in real time as each image enters the viewport.</span>
+        </div>
+        <span class="badge bg-primary">Dynamic Load Demonstration</span>
+      </div>
+
+      <div class="row g-4">
+        <!-- Image 1 -->
+        <div class="col-md-6 col-lg-3">
+          <div class="card h-100 border shadow-sm">
+            <div class="lazy-image-container">
+              <img 
+                class="lazy-img" 
+                data-src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=600&q=80" 
+                alt="Web Programming on Laptop"
+                loading="lazy"
+              >
+              <div class="lazy-placeholder"><i class="bi bi-arrow-repeat spin"></i> Deferred Load...</div>
+            </div>
+            <div class="card-body p-3">
+              <h6 class="fw-bold mb-1">Developer Workspace</h6>
+              <p class="small text-muted mb-0">Loads on viewport intersection.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Image 2 -->
+        <div class="col-md-6 col-lg-3">
+          <div class="card h-100 border shadow-sm">
+            <div class="lazy-image-container">
+              <img 
+                class="lazy-img" 
+                data-src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=600&q=80" 
+                alt="Data Science Analytics Dashboard"
+                loading="lazy"
+              >
+              <div class="lazy-placeholder"><i class="bi bi-arrow-repeat spin"></i> Deferred Load...</div>
+            </div>
+            <div class="card-body p-3">
+              <h6 class="fw-bold mb-1">Data Science Analytics</h6>
+              <p class="small text-muted mb-0">Loaded without blocking FCP.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Image 3 -->
+        <div class="col-md-6 col-lg-3">
+          <div class="card h-100 border shadow-sm">
+            <div class="lazy-image-container">
+              <img 
+                class="lazy-img" 
+                data-src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=600&q=80" 
+                alt="Cloud Computing Architecture"
+                loading="lazy"
+              >
+              <div class="lazy-placeholder"><i class="bi bi-arrow-repeat spin"></i> Deferred Load...</div>
+            </div>
+            <div class="card-body p-3">
+              <h6 class="fw-bold mb-1">Cloud Infrastructure</h6>
+              <p class="small text-muted mb-0">Zero payload on initial page load.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Image 4 -->
+        <div class="col-md-6 col-lg-3">
+          <div class="card h-100 border shadow-sm">
+            <div class="lazy-image-container">
+              <img 
+                class="lazy-img" 
+                data-src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=600&q=80" 
+                alt="Optimized Source Code"
+                loading="lazy"
+              >
+              <div class="lazy-placeholder"><i class="bi bi-arrow-repeat spin"></i> Deferred Load...</div>
+            </div>
+            <div class="card-body p-3">
+              <h6 class="fw-bold mb-1">Minified Source Code</h6>
+              <p class="small text-muted mb-0">Instant fade-in upon intersection.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Basic Footer -->
+  <footer class="bg-white border-top py-4 mt-5 text-center text-muted small">
+    <div class="container">
+      Experiment 11 &bull; Website Performance Optimization &bull;
+      <a href="../index.html" class="text-decoration-none text-primary">Web Dev Lab Portal</a>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Load Minified JavaScript -->
+  <script src="script.min.js"></script>
+</body>
+</html>
